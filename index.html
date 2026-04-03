@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Webinar System</title>
+<style>
+body { margin:0; font-family:sans-serif; background:#000; color:#fff; overflow:hidden; }
+#timer { font-size:3em; text-align:center; margin-top:20px; }
+#fakeLoading { display:flex; justify-content:center; align-items:center; height:100vh; font-size:2em; background:#111; }
+#webinarVideo { width:100%; height:100vh; display:none; object-fit:cover; }
+#fakeChat { position:absolute; bottom:0; right:0; width:300px; max-height:50%; overflow:auto; background:rgba(0,0,0,0.5); color:#fff; font-size:14px; padding:10px; }
+.adminPanel { position:absolute; top:10px; left:10px; background:#222; padding:10px; border-radius:5px; display:none; color:#0f0; z-index:1000;}
+</style>
+</head>
+<body>
+
+<!-- Fake Loading Screen -->
+<div id="fakeLoading">Host connecting...</div>
+
+<!-- Timer -->
+<div id="timer"></div>
+
+<!-- Video -->
+<video id="webinarVideo" src="your-video.mp4" autoplay muted></video>
+
+<!-- Fake Chat -->
+<div id="fakeChat"></div>
+
+<!-- Admin Panel -->
+<div class="adminPanel" id="adminPanel">
+    <h3>ADMIN PANEL</h3>
+    <label>Set Admin Token: <input type="text" id="adminToken" placeholder="Enter secret"></label><br><br>
+    <button onclick="generateLink()">Generate User Link</button>
+    <p id="generatedLink"></p>
+</div>
+
+<script>
+// ===== Admin Panel Logic =====
+const ADMIN_SECRET = "MY_ADMIN_SECRET"; // <-- Change your secret here
+let urlParams = new URLSearchParams(window.location.search);
+let adminParam = urlParams.get("admin");
+
+// Show admin panel only for admin
+if(adminParam && adminParam === ADMIN_SECRET){ 
+    document.getElementById("adminPanel").style.display="block";
+}
+
+// Generate user link (token hidden from normal users)
+function generateLink(){
+    let tokenInput = document.getElementById("adminToken").value;
+    if(!tokenInput){ alert("Set admin token first"); return; }
+    let uniqueToken = Math.random().toString(36).substring(2,8);
+    let userLink = window.location.origin + window.location.pathname + "?token="+uniqueToken+"&admin="+tokenInput;
+    document.getElementById("generatedLink").innerText = "User link generated ✅";
+    console.log("User link (copy for sharing): ", userLink); // Admin can copy from console
+}
+
+// ===== Timer & Video Sync =====
+let fakeCountdown = 120; // 2 min fake loading
+let timerDiv = document.getElementById("timer");
+let fakeLoading = document.getElementById("fakeLoading");
+let video = document.getElementById("webinarVideo");
+
+let fakeTimer = setInterval(() => {
+    timerDiv.innerText = "Starting in: " + fakeCountdown + "s";
+    fakeCountdown--;
+    if(fakeCountdown < 0){
+        clearInterval(fakeTimer);
+        fakeLoading.style.display = "none";
+        video.style.display = "block";
+        startLiveTimer();
+        startFakeChat();
+        video.play();
+    }
+},1000);
+
+// ===== LIVE Timer synced with video =====
+function startLiveTimer(){
+    let startTime = Date.now();
+    setInterval(() => {
+        let elapsed = Math.floor((Date.now() - startTime)/1000);
+        timerDiv.innerText = "LIVE | " + formatTime(elapsed);
+    },1000);
+}
+
+// ===== Format Seconds to HH:MM:SS =====
+function formatTime(sec){
+    let h = Math.floor(sec/3600);
+    let m = Math.floor((sec%3600)/60);
+    let s = sec%60;
+    return ${h.toString().padStart(2,"0")}:${m.toString().padStart(2,"0")}:${s.toString().padStart(2,"0")};
+}
+
+// ===== Fake Chat =====
+function startFakeChat(){
+    let chat = document.getElementById("fakeChat");
+    let users = ["John","Alice","Mike","Sara","Tom"];
+    let count=100;
+    setInterval(()=>{
+        let user = users[Math.floor(Math.random()*users.length)];
+        count++;
+        let msg = document.createElement("div");
+        msg.innerText = count + " " + user + ": Hello!";
+        chat.appendChild(msg);
+        chat.scrollTop = chat.scrollHeight;
+    }, 2000);
+}
+
+// ===== Disable Video Forward =====
+video.addEventListener("seeking", function() {
+    if(video.currentTime > video.lastTime) video.
+
+
+currentTime = video.lastTime;
+});
+video.addEventListener("timeupdate", function(){
+    video.lastTime = video.currentTime;
+});
+</script>
+
+</body>
+</html>
